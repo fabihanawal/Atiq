@@ -1,0 +1,6 @@
+{
+  "name": "আতিক ট্রেডার্স — এলপিজি গ্যাস ও জ্বালানি ডেলিভারি",
+  "description": "বদলগাছী, নওগাঁয় দ্রুত ও নিরাপদ এলপিজি গ্যাস সিলিন্ডার, পেট্রোল, অকটেন ও ডিজেল ফ্রি হোম ডেলিভারি সেবা।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

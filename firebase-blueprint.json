@@ -1,0 +1,350 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "LPG gas cylinder or fuel product listed in the Atik Traders storefront catalog.",
+      "type": "object",
+      "properties": {
+        "nameBn": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Product name in Bengali."
+        },
+        "nameEn": {
+          "type": "string",
+          "maxLength": 140,
+          "description": "Optional English label for catalog search."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["lpg", "fuel"],
+          "description": "Product category: LPG cylinder or liquid fuel."
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Unit label such as টি or লিটার."
+        },
+        "price": {
+          "type": "number",
+          "description": "Unit price in BDT."
+        },
+        "stock": {
+          "type": "number",
+          "description": "Available quantity in stock."
+        },
+        "descriptionBn": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Bengali description of the product."
+        },
+        "safetyNoteBn": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional safety and delivery guidance in Bengali."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Relative asset path or HTTPS image URL."
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Whether the product is active and available for ordering."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "nameBn",
+        "category",
+        "unit",
+        "price",
+        "stock",
+        "descriptionBn",
+        "imageUrl",
+        "isAvailable",
+        "sortOrder",
+        "updatedAt"
+      ]
+    },
+    "UserRole": {
+      "title": "UserRole",
+      "description": "RBAC team membership document keyed by lowercase email address.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "pattern": "^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$",
+          "description": "Lowercase email address of the staff member."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "editor", "moderator"],
+          "description": "Assigned role level."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether access is currently active."
+        },
+        "addedBy": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Email of the admin who granted access."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the role was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": ["email", "role", "active", "addedBy", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order record containing full delivery PII, restricted to staff reads.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Human-friendly unique order code (matches document ID)."
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Customer full name."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^[0-9+\\-\\s]{7,20}$",
+          "description": "Customer mobile number."
+        },
+        "area": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Delivery area/para in Badalgachhi."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Landmark and full delivery address."
+        },
+        "deliverySlot": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Preferred delivery time slot."
+        },
+        "items": {
+          "type": "array",
+          "description": "Ordered line items (bounded to max 25 items)."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Grand total order value in BDT."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "MobileBanking"],
+          "description": "Payment method selected by customer."
+        },
+        "paymentNote": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Optional payment instruction or note."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Out for Delivery", "Delivered", "Cancelled"],
+          "description": "Current fulfillment status."
+        },
+        "assignedTo": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Staff email or delivery rider name."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Internal delivery notes updated by staff."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of order creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest update."
+        }
+      },
+      "required": [
+        "orderCode",
+        "customerName",
+        "phone",
+        "area",
+        "address",
+        "deliverySlot",
+        "items",
+        "totalAmount",
+        "paymentMethod",
+        "status",
+        "assignedTo",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Public, non-PII live order tracking projection keyed by orderCode.",
+      "type": "object",
+      "properties": {
+        "orderCode": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Order code matching the document ID."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Out for Delivery", "Delivered", "Cancelled"],
+          "description": "Live order status."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "Total amount in BDT."
+        },
+        "itemCount": {
+          "type": "number",
+          "description": "Total number of items/units ordered."
+        },
+        "itemsSummary": {
+          "type": "array",
+          "description": "Non-PII array of product label summaries (max 25)."
+        },
+        "area": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "General Badalgachhi area name only."
+        },
+        "deliverySlot": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Preferred delivery slot."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["COD", "MobileBanking"],
+          "description": "Selected payment method."
+        },
+        "phoneLast4": {
+          "type": "string",
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$",
+          "description": "Last 4 digits of phone for confirmation without exposing full PII."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest status update."
+        }
+      },
+      "required": [
+        "orderCode",
+        "status",
+        "totalAmount",
+        "itemCount",
+        "itemsSummary",
+        "area",
+        "deliverySlot",
+        "paymentMethod",
+        "phoneLast4",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Store identity, contact numbers, WhatsApp config, and announcement banner.",
+      "type": "object",
+      "properties": {
+        "businessNameBn": { "type": "string", "maxLength": 120 },
+        "proprietorBn": { "type": "string", "maxLength": 120 },
+        "credibilityBn": { "type": "string", "maxLength": 240 },
+        "addressBn": { "type": "string", "maxLength": 240 },
+        "phonePrimary": { "type": "string", "maxLength": 30 },
+        "phoneSecondary": { "type": "string", "maxLength": 30 },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[0-9]{10,15}$"
+        },
+        "deliveryNoticeBn": { "type": "string", "maxLength": 300 },
+        "announcementBannerBn": { "type": "string", "maxLength": 260 },
+        "showAnnouncement": { "type": "boolean" },
+        "bkashNagadNoteBn": { "type": "string", "maxLength": 300 },
+        "deliveryHoursBn": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "businessNameBn",
+        "proprietorBn",
+        "credibilityBn",
+        "addressBn",
+        "phonePrimary",
+        "phoneSecondary",
+        "whatsappNumber",
+        "deliveryNoticeBn",
+        "announcementBannerBn",
+        "showAnnouncement",
+        "bkashNagadNoteBn",
+        "deliveryHoursBn",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable LPG and fuel catalog; managed by admin and editor roles."
+    },
+    "/users_roles/{emailKey}": {
+      "schema": { "$ref": "#/entities/UserRole" },
+      "description": "Role-based access control records keyed by lowercase email address."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing delivery PII. Customers can create; staff can read/update; admin can delete."
+    },
+    "/order_tracking/{orderCode}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII live order tracking projection atomically paired with orders/{orderCode}."
+    },
+    "/settings/{docId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public store info and announcement configuration (docId = storeInfo)."
+    }
+  }
+}
